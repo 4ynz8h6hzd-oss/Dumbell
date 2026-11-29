@@ -683,6 +683,10 @@ body.rest-on #nums{opacity:.55}
   let data = load();
   if (!data || !Array.isArray(data.sets)) data = { sets: [], dayDate: '', idx: 0 };
   data.sets = data.sets.filter((s) => EX[s.ex]);
+  /* 진짜 기록은 2026-11-23부터. 그 전 날짜 세트는 가상으로 만든 더미 → 예시 데이터(sample)로 바꿔 GitHub에 안 올리고 '예시 데이터' 버튼으로 끄고 켬 */
+  const REAL_FROM = '2026-11-23';
+  const isDummy = (x) => typeof x.date === 'string' && x.date < REAL_FROM;
+  data.sets.forEach((x) => { if (isDummy(x)) x.sample = true; });
 
   /* ---------- helpers ---------- */
   const $ = (id) => document.getElementById(id);
@@ -2406,7 +2410,7 @@ body.rest-on #nums{opacity:.55}
     const before = setsKey(realSets(), (data.deleted || []).slice().sort());
     const map = new Map();
     const put = (x) => {
-      if (!okSet(x) || x.sample || del.has(x.id)) return;
+      if (!okSet(x) || x.sample || isDummy(x) || del.has(x.id)) return;
       const o = map.get(x.id);
       if (!o || (x.u || x.ts) > (o.u || o.ts)) map.set(x.id, x);
     };
@@ -2503,6 +2507,7 @@ body.rest-on #nums{opacity:.55}
       arr.forEach((s) => {
         if (!s || have.has(s.id)) return;
         const x = { ...s, id: s.id === undefined ? uid() : s.id, ts: num(s.ts) ? s.ts : Date.now(), w: isBw(s.ex) ? 0 : clampW(s.w), r: isBw(s.ex) ? 0 : clampR(s.r) };
+        if (isDummy(x)) x.sample = true;
         if (!x.sample) delete x.sample;
         if (!okSet(x)) return;
         /* 알려진 필드만 (P·Pr·q·R·C·u 포함 — 예전엔 빠져서 기준 재설정·여유 입력이 사라졌음) */
@@ -2517,10 +2522,10 @@ body.rest-on #nums{opacity:.55}
   /* ---------- sample data (past sessions, follows the algorithm) ---------- */
   function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function seed() {
-    const rnd = rng(7), now = new Date(), cap = {};
+    const rnd = rng(7), cap = {}, p0 = REAL_FROM.split('-').map(Number), now = new Date(p0[0], p0[1] - 1, p0[2] - 1);   /* 진짜 기록 시작 전날까지만 */
     ORDER.forEach((ex) => { if (!isBw(ex)) cap[ex] = EX[ex].start * 0.99; });
     for (let back = 24; back >= 1; back--) {
-      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back * 2, 19, 0, 0), ds = dstr(day);
+      const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (back - 1) * 2, 19, 0, 0), ds = dstr(day);
       ORDER.forEach((ex, j) => {
         let w = 0, r = 0, T;
         if (!isBw(ex)) {
