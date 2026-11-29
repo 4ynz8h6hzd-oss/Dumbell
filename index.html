@@ -1242,6 +1242,7 @@ body.rest-on #nums{opacity:.55}
       els.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.animate([{ transform: tfx(inX), opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
     }, () => {});
   }
+  let padFlashAt = -1e9;
   function goIdx(i, dir, dx, quiet) {
     flushSwap();
     i = cyc(i);
@@ -1250,7 +1251,12 @@ body.rest-on #nums{opacity:.55}
     const apply = () => { data.idx = i; persist(); prefill(); render(); };
     /* 스와이프만 화면이 밀려남. 패드·자동 넘김은 제자리에서 내용만 살짝 바뀜 (움직이는 건 목록) */
     if (dx) slideSwap(dir === 'prev' ? 1 : -1, apply, dx);
-    else { apply(); if (!REDUCED()) ['ctx', 'hero'].forEach((id) => { const el = $(id); if (el.animate) el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: padRoll ? 60 : 220, easing: 'ease-out' }); }); }
+    else {
+      apply();
+      /* 패드 «·»를 꾹 눌러 연속으로 넘길 땐 살짝 흐렸다 밝아지는 효과를 끔 — 넘길 때마다 반복돼 깜빡여 보임 (첫 한 번만) */
+      const now = performance.now(), rep = padRoll && now - padFlashAt < 400; if (padRoll) padFlashAt = now;
+      if (!REDUCED() && !rep) ['ctx', 'hero'].forEach((id) => { const el = $(id); if (el.animate) el.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: padRoll ? 60 : 220, easing: 'ease-out' }); });
+    }
     if (!quiet) { buzz(12); sfx('nav'); }
   }
   function goStep(d, dx) { flushSwap(); goIdx(data.idx + d, d < 0 ? 'prev' : 'next', dx); }
