@@ -2276,7 +2276,7 @@ body.rest-on #nums{opacity:.55}
   function openList() {
     $('listBody').innerHTML = rowsHtml(false);
     const hasSample = data.sets.some((s) => s.sample);
-    $('listFoot').innerHTML = !data.sets.length ? '<button type="button" class="link" id="seedBtn">예시 데이터로 둘러보기</button>' : hasSample ? '<button type="button" class="link" id="unseedBtn">예시 데이터 지우기</button>' : '';
+    $('listFoot').innerHTML = '<button type="button" class="link" id="sampleTgl" aria-pressed="' + hasSample + '">예시 데이터: ' + (hasSample ? '켜짐 · 끄기' : '꺼짐 · 켜기') + '</button>';
     showSync(syncing ? '저장 중…' : ''); drawRestCfg();
     $('list').showModal();
     const lc = $('listBody').querySelector('.xrow.cur'); if (lc) lc.scrollIntoView({ block: 'center' });
@@ -2290,8 +2290,11 @@ body.rest-on #nums{opacity:.55}
   };
   $('list').addEventListener('click', (e) => {
     if (jump(e, true)) return;
-    if (e.target.id === 'seedBtn') { seed(); $('list').close(); }
-    if (e.target.id === 'unseedBtn') { data.sets = data.sets.filter((s) => !s.sample); persist(); prefill(); render(); $('list').close(); }
+    if (e.target.id === 'sampleTgl') {
+      if (data.sets.some((s) => s.sample)) { data.sets = data.sets.filter((s) => !s.sample); persist(); prefill(); render(); toast('예시 데이터를 껐어요'); }
+      else seed();
+      $('list').close();
+    }
   });
   /* 왼쪽 바퀴: 위아래로 끌면 굴러가고, 놓으면 렌즈에 온 운동으로 바뀜. 돌고 있을 때 누르면 그 자리에서 멈춤. 휠·트랙패드도 */
   let wd = null, wNoClick = false, wWheelT = 0;

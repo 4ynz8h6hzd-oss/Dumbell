@@ -1589,11 +1589,11 @@ function renderSet() {
   $('sGpk').value = cfg.gpk; $('sT0').value = cfg.tdee0 || ''; $('sT0').placeholder = '자동 ' + fmt(model().prior);
   const hs = hasSample();
   $('smpSt').textContent = hs ? '지난 60일 가짜 기록이 들어 있어요. GitHub에는 안 올라가지만 목표 kcal 계산에는 섞여요.' : '화면을 미리 보려면 지난 60일 가짜 기록을 넣을 수 있어요.';
-  $('smpBtn').textContent = hs ? '샘플 지우기' : '샘플 넣기'; $('smpBtn').className = hs ? 'bd' : 'b2';
+  $('smpBtn').textContent = hs ? '켜짐 · 끄기' : '꺼짐 · 켜기'; $('smpBtn').className = hs ? 'b1' : 'b2'; $('smpBtn').setAttribute('aria-pressed', hs);
   $('aiSt').textContent = lsGet(AIK) ? '키 저장됨 · ' + (isClaudeKey() ? 'Claude ' + MODEL : 'Gemini (무료)') : '키 없음 · 직접 입력만 가능';
   showSync();
 }
-$('smpBtn').addEventListener('click', () => { const hs = hasSample(); if (hs) clearSample(); else seedSample(); ch = null; renderSet(); render(); toast(hs ? '샘플을 지웠어요' : '샘플 60일을 넣었어요'); });
+$('smpBtn').addEventListener('click', () => { const hs = hasSample(); if (hs) clearSample(); else seedSample(); lsSet(SMPK, hs ? '1' : ''); ch = null; renderSet(); render(); toast(hs ? '샘플을 껐어요' : '샘플 60일을 켰어요'); });
 $('setBtn').addEventListener('click', () => { renderSet(); $('set').showModal(); });
 const showSnd = () => { const b = $('sndTog'); b.textContent = '효과음 ' + (soundOn ? '켜짐' : '꺼짐'); b.setAttribute('aria-pressed', String(soundOn)); };
 $('sndTog').addEventListener('click', () => { soundOn = !soundOn; lsSet(SNDK, soundOn ? '' : 'off'); showSnd(); sfx('set1'); });
@@ -1761,10 +1761,11 @@ function seedSample() {
   }
   saveLocal();
 }
+const SMPK = 'food-sample-off';
 const hasSample = () => data.foods.some((f) => f.sample) || data.weights.some((w) => w.sample);
 function clearSample() { data.foods = data.foods.filter((f) => !f.sample); data.weights = data.weights.filter((w) => !w.sample); saveLocal(); }
-/* 처음 열었는데 기록이 하나도 없으면 샘플로 채워서 화면이 어떻게 움직이는지 바로 보이게 */
-if (!data.foods.length && !data.weights.length) seedSample();
+/* 처음 열었는데 기록이 하나도 없으면 샘플로 채워서 화면이 어떻게 움직이는지 바로 보이게 (설정에서 끈 뒤엔 다시 안 넣음 — SMPK) */
+if (!data.foods.length && !data.weights.length && !lsGet(SMPK)) seedSample();
 
 
 render();
