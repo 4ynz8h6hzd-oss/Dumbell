@@ -1101,14 +1101,17 @@ pad.addEventListener('pointerdown', (e) => {
 });
 pad.addEventListener('pointermove', (e) => {
   if (!pdn) return;
-  if (!pdn.moved && (Math.abs(e.clientY - pdn.y) > 10 || (pdn.k === 'fav' && Math.abs(e.clientX - pdn.x) > 10))) { pdn.moved = true; suppress = true; stopHold(); }
+  if (!pdn.moved && (Math.abs(e.clientY - pdn.y) > 10 || (pdn.k === 'fav' && Math.abs(e.clientX - pdn.x) > 10))) {
+    pdn.moved = true; suppress = true; stopHold();
+    pdn.jy = e.clientY; pdn.w0 = wVal;   /* 조그는 움직이기 시작한 자리·지금 값에서 (문턱 10px·± 누른 값만큼 튀지 않게) */
+  }
   if (!pdn.moved) return;
   if (pdn.k === 'fav' && fav.open) { favMove(e); return; }
   if (mode === 'weight') {
-    /* 조그: 14px = 0.1kg, 숫자 원통은 손가락 따라 연속으로 굴러감 */
-    const disp = Math.max(20, Math.min(299.9, pdn.w0 + (pdn.y - e.clientY) / 140)), q = r1(disp);
-    if (q !== wVal) { wVal = q; vib(); }
-    wRoll.set(disp); pad.classList.add('jog');
+    /* 조그: 14px = 0.1kg. 숫자는 0.1 칸마다 짧게 굴러 딱 멈춤 — 손가락 따라 연속으로 돌리면 늘 두 숫자 사이에 걸쳐 깜빡여 보임 */
+    const q = r1(Math.max(20, Math.min(299.9, pdn.w0 + (pdn.jy - e.clientY) / 140)));
+    if (q !== wVal) { wVal = q; vib(); wRoll.to(q, 110); }
+    if (!pad.classList.contains('jog')) pad.classList.add('jog');
   }
 });
 const pend = (e, cancel) => {
