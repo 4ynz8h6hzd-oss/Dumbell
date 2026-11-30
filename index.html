@@ -493,18 +493,19 @@ body.rest-end .k.go:not(.next):not(.idle){box-shadow:0 6px 14px rgba(20,20,24,.1
 body.rest-on #nums{opacity:1}
 /* 휴식 = 화면 어둡게(멀리서 밝기로 구분), 끝 10초 전 초록 예고, 끝 = 밝아지며 초록 번쩍 + 초록 버튼 맥박 */
 html,body,.app{transition:background-color .5s}
-html:has(body.rest-on),body.rest-on{background:#0B1F3A}
-body.rest-on .app{--bg:#0B1F3A;--ink:#E6EEF9;--sub:#8FA4C4;--mute:#7389AB;--faint:#3E5A82;--line:#1E3A60;--plate:#132B4C;--blue:#7FB0F0;--green:#5FD37E;--greenTxt:#5FD37E;background:#0B1F3A;color:var(--ink)}
+html:has(body.rest-on),body.rest-on{background:var(--restBg,#0B1F3A)}
+body.rest-on .water{display:none}   /* 휴식 진행은 수면 대신 바탕색(남색 → 청록 → 초록)으로 — 숫자 위를 선이 지나가지 않게 */
+body.rest-on .app{--bg:var(--restBg,#0B1F3A);--ink:#E6EEF9;--sub:#A3B6D0;--mute:#8DA2C0;--faint:rgba(255,255,255,.28);--line:rgba(255,255,255,.12);--plate:rgba(255,255,255,.07);--blue:#7FB0F0;--green:#5FD37E;--greenTxt:#5FD37E;background:var(--restBg,#0B1F3A);color:var(--ink)}
 body.rest-on.rest-warn .app{--blue:#5FD37E}
-body.rest-on .extile,body.rest-on .pill{background:#173257}
-body.rest-on .k.arm{background:#1A365C;color:var(--ink);box-shadow:none}
+body.rest-on .extile,body.rest-on .pill{background:rgba(255,255,255,.1)}
+body.rest-on .k.arm{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none}
 body.rest-on .bars i.p{background:#4A6690}
 body.rest-on .lrow.c,body.rest-on .lrow.c:last-of-type{background:rgba(127,176,240,.1);box-shadow:inset 0 0 0 1px rgba(127,176,240,.22)}
 body.rest-on .mood,body.rest-on .delta,body.rest-on .why{color:var(--blue)}
 body.rest-on .mood span{color:var(--sub)}
 body.rest-on .hero::before{content:'쉬는 중';font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1;color:#E6EEF9}
 body.rest-on.rest-warn .hero::before{content:'곧 시작';color:#8BE3A2}
-body.rest-on .fb button{background:#1A365C;color:var(--ink);box-shadow:none}
+body.rest-on .fb button{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none}
 body.rest-on .fb button[aria-pressed="true"]{background:var(--blue);color:#0B1F3A}
 body.rest-on #nums{opacity:1;color:#FFFFFF}body.rest-on #nums .u{color:#A9BCD8}body.rest-on #nums .x{color:#6F89AE}
 body.rest-on .k.go:not(.next):not(.idle){background:transparent;color:var(--blue);box-shadow:none}
@@ -2893,7 +2894,15 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
     /* 휴식 표시는 수면 + 버튼의 '휴식 중'만 (남은 시간 숫자 없음) */
     $('rArc').setAttribute('stroke-dasharray', Math.max(0, Math.min(100, left * 1000 / rest.total * 100)) + ' 100');
   }
-  function setThemeColor() { try { const m = document.querySelector('meta[name=theme-color]'), c = document.body.classList.contains('rest-on') ? '#0B1F3A' : '#FFFFFF'; if (m && m.content !== c) m.content = c; } catch (e) {} }
+  /* 휴식 바탕색: 진행에 따라 남색 → 짙은 청록 → 초록 */
+  const REST_BG = [[11, 31, 58], [10, 52, 64], [16, 74, 52]];
+  let restBg = '#0B1F3A';
+  function setRestBg(p) {
+    const s = Math.max(0, Math.min(1, p)) * (REST_BG.length - 1), i = Math.min(REST_BG.length - 2, Math.floor(s)), f = s - i;
+    restBg = '#' + REST_BG[i].map((c, k) => Math.round(c + (REST_BG[i + 1][k] - c) * f).toString(16).padStart(2, '0')).join('');
+    document.body.style.setProperty('--restBg', restBg);
+  }
+  function setThemeColor() { try { const m = document.querySelector('meta[name=theme-color]'), c = document.body.classList.contains('rest-on') ? restBg : '#FFFFFF'; if (m && m.content !== c) m.content = c; } catch (e) {} }
   function drawRest() {
     const w = $('water'), B = document.body;
     clearTimeout(restTick); restTick = null;
@@ -2902,7 +2911,7 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
     if (left <= -OVER_MAX) { stopRest(); return; }
     const ended = left <= 0;
     if (ended && !restRang) { restRang = true; closeRMenu(); if (!document.hidden) { buzz([200, 100, 200]); restart($('kGo'), 'pop'); restart($('rflash'), 'on'); } }
-    B.classList.toggle('rest-on', !ended); B.classList.toggle('rest-end', ended); B.classList.toggle('rest-warn', !ended && left <= 10000); setThemeColor();
+    B.classList.toggle('rest-on', !ended); B.classList.toggle('rest-end', ended); B.classList.toggle('rest-warn', !ended && left <= 10000); if (!ended) setRestBg(1 - left / rest.total); setThemeColor();
     const h = ended ? 100 : Math.min(100, Math.max(0, (1 - left / rest.total) * 100));
     w.hidden = false; w.classList.toggle('end', ended); w.classList.toggle('hi', h > 85);
     w.style.height = h + '%';
