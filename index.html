@@ -490,7 +490,7 @@ body.rest-on .k.go:not(.next):not(.idle) .rlbl{display:flex;flex-direction:colum
 .rlbl small{font-size:15px;font-weight:600;color:var(--blue);letter-spacing:-.02em}
 .rring{opacity:.5}
 body.rest-end .k.go:not(.next):not(.idle){box-shadow:0 6px 14px rgba(20,20,24,.12)}
-body.rest-on #nums{opacity:.55}
+body.rest-on #nums{opacity:1}
 /* 휴식 = 화면 어둡게(멀리서 밝기로 구분), 끝 10초 전 초록 예고, 끝 = 밝아지며 초록 번쩍 + 초록 버튼 맥박 */
 html,body,.app{transition:background-color .5s}
 html:has(body.rest-on),body.rest-on{background:#0B1F3A}
@@ -506,7 +506,7 @@ body.rest-on .hero::before{content:'쉬는 중';font-size:30px;font-weight:700;l
 body.rest-on.rest-warn .hero::before{content:'곧 시작';color:#8BE3A2}
 body.rest-on .fb button{background:#1A365C;color:var(--ink);box-shadow:none}
 body.rest-on .fb button[aria-pressed="true"]{background:var(--blue);color:#0B1F3A}
-body.rest-on #nums{opacity:.38}
+body.rest-on #nums{opacity:1;color:#FFFFFF}body.rest-on #nums .u{color:#A9BCD8}body.rest-on #nums .x{color:#6F89AE}
 body.rest-on .k.go:not(.next):not(.idle){background:transparent;color:var(--blue);box-shadow:none}
 body.rest-on .rlbl small{color:var(--blue)}
 body.rest-on #rArc{stroke:currentColor}body.rest-on .rring circle:first-child{stroke:rgba(127,176,240,.2)}
