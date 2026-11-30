@@ -1590,7 +1590,7 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
     if (!$('todayDlg').open) $('todayDlg').showModal();
   }
   /* ---------- 지난 운동 블록 평가: 세트 간격 6시간 이내로 이어진 한 묶음을 문장으로 ---------- */
-  const BLK_GAP = 6 * 3600e3;
+  const BLK_GAP = 6 * 3600e3, SHORT_EX = 4, SHORT_SETS = 10;
   let blkI = -1;
   function blocks() {
     const out = []; let cur = null;
@@ -1660,6 +1660,8 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
       : n && qY / n >= 0.4 ? '더 되면 추천보다 더 하기.'
       : '지금처럼 추천대로 하기.';
     const d0 = new Date(t0), hm = (d) => d.getHours() + ':' + pad2(d.getMinutes()), live = Date.now() - t1 < BLK_GAP;
+    /* 너무 짧은 세션: 운동 SHORT_EX개 미만 또는 세트 SHORT_SETS개 미만 (진행 중이면 표시 안 함) */
+    const short = !live && (exs.length < SHORT_EX || b.length < SHORT_SETS);
     const meta = (d0.getMonth() + 1) + '/' + d0.getDate() + ' (' + DOW[d0.getDay()] + ') ' + hm(d0) + '–' + hm(new Date(t1)) + ' · ' + durTxt(t1 - t0) +
       ' · ' + exs.length + '개 운동 ' + b.length + '세트' + (live ? ' · 진행 중' : '');
     const line = (k, c, x) => '<div class="ev"><small class="c-' + c + '">' + k + '</small><b>' + esc(x) + '</b></div>';
@@ -1667,7 +1669,8 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
     const lab = (r) => (r.jump ? '확인 필요' : r.chg === null ? (r.top && r.top.R ? '기준 재설정' : r.top ? '첫 기록' : '이어서') : r.chg > 0.5 ? sgn(r.chg) + '% 오름' : r.chg < -0.5 ? sgn(r.chg) + '% 내림' : '그대로');
     return '<p class="sub" style="margin:0">' + esc(meta) + '</p>' +
       '<p class="evh c-' + tone + '">' + esc(head) + '</p>' +
-      line('잘한 점', 'pos', good) + line('아쉬운 점', bad === '없어요.' ? 'neu' : 'neg', bad) + line('다음엔', 'neu', next) +
+      (short ? line('세션', 'warn', '너무 짧은 세션이었어요. ' + exs.length + '개 운동 ' + b.length + '세트만 했어요.') : '') +
+      line('잘한 점', 'pos', good) + line('아쉬운 점', bad === '없어요.' ? 'neu' : 'neg', bad) + line('다음엔', 'neu', short && next === '지금처럼 추천대로 하기.' ? SHORT_EX + '개 운동 ' + SHORT_SETS + '세트 이상 해보기.' : next) +
       (rows.length ? numBox('<div class="trows">' + rows.map((r) => '<div class="trow"><b>' + esc(nm(r)) + ' · ' + setsTxt(r.xs) + '</b><em class="c-' + cls(r) + '">' + lab(r) + '</em><small>' +
         (r.dvTop !== null ? '첫 세트 예상 대비 ' + sgn(r.dvTop) + '%' : r.top && r.top.C ? '시작 기준 맞추기' : r.top ? '예상 없음' : '앞 세트는 이전 블록') +
         (r.dvBo.length ? ' · 2·3세트 ' + sgn(avgOf(r.dvBo)) + '%' : '') + (r.rs.length ? ' · 휴식 ' + secTxt(avgOf(r.rs)) : '') + '</small></div>').join('') + '</div>' +
