@@ -1018,7 +1018,9 @@ body.rest-on #nums{opacity:.55}
   /* ---------- 목표 속도: 운동별로 기록 보고 0.1%p씩 조정 ---------- */
   /* 최근 GOAL_DAYS일 첫 세트 추정10RM 직선 평활(최소제곱, 기준 재설정 이후만). upto 날짜(dayNum) 전날까지 기록만. 4세션·14일 미만이면 null */
   /* 세션별 첫 세트 점(최신순): x = 일 번호, y = 추정10RM, R = 기준 재설정 */
-  const sessPts = memo((ex) => sessions(ex, false).map((s) => { const f = s.sets[0]; return { x: dayNum(s.date), y: e10(f.w, f.r), R: !!f.R }; }), (ex) => ex);
+  /* 진도 판정(추세·목표 속도)은 진짜 기록이 있으면 진짜만: 예시 데이터와 이어 붙이면 이음새가 '너무 빠름'으로 잡힘 */
+  const realSess = (ss) => (ss.some((s) => !s.sets[0].sample) ? ss.filter((s) => !s.sets[0].sample) : ss);
+  const sessPts = memo((ex) => realSess(sessions(ex, false)).map((s) => { const f = s.sets[0]; return { x: dayNum(s.date), y: e10(f.w, f.r), R: !!f.R }; }), (ex) => ex);
   function goalFit(ex, upto) {
     const ss = sessPts(ex).filter((p) => p.x < upto), i = ss.findIndex((p) => p.R);
     const gp = (i >= 0 ? ss.slice(0, i + 1) : ss).filter((p) => upto - 1 - p.x < GOAL_DAYS).reverse();
@@ -1058,7 +1060,7 @@ body.rest-on #nums{opacity:.55}
   /* ---------- trend (estimated 10RM) ---------- */
   const trend = memo((ex) => trend0(ex), (ex) => ex);
   function trend0(ex) {
-    const tn = dayNum(today()), recent = sessions(ex, false).filter((s) => tn - dayNum(s.date) < WINDOW_DAYS);
+    const tn = dayNum(today()), recent = realSess(sessions(ex, false)).filter((s) => tn - dayNum(s.date) < WINDOW_DAYS);
     if (isBw(ex)) {
       const n = recent.length;
       return { bw: true, pts: [], ev: { kind: n ? 'up' : 'hold', label: '맨몸 · 완료 기록', short: '8주 ' + n + '회 완료', msg: '최근 8주 동안 ' + n + '번 완료했어요.', sum: '최근 8주 동안 ' + n + '번 완료했어요. 맨몸 운동은 무게·횟수 없이 완료 여부만 남겨요.' } };
