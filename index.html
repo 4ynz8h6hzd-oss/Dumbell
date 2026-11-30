@@ -123,7 +123,9 @@ button{cursor:pointer}
 .k.arm:active,.k.arm.pressed{background:#EDF3FC;color:var(--blue);box-shadow:inset 0 0 0 1px rgba(10,102,209,.16);transform:scale(.96)}
 .k.arm:disabled{background:transparent;color:var(--faint);box-shadow:none}
 .k.cor{background:transparent;color:var(--mute)}
-.k.cor:active{background:rgba(10,102,209,.07);color:var(--blue)}
+.k.cor:active,.k.cor.pressed{background:rgba(10,102,209,.07);color:var(--blue)}
+.k.kw{font-size:10px;color:var(--sub)}
+.k.nav{color:var(--blue)}
 .k.cor:disabled{opacity:.35}
 .k.go{border-radius:50%;background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(20,20,24,.12)}
 .k.go:active{transform:scale(.93)}
@@ -575,14 +577,14 @@ body.rest-end .k.go:not(.next):not(.idle){background:var(--green);animation:goPu
         <button type="button" class="addk" id="addK" hidden></button>
       </div>
       <div class="pad" id="pad" role="group" aria-label="엄지 패드">
-        <button type="button" class="k cor" id="kPrev" aria-label="이전 운동"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
-        <button type="button" class="k arm" data-act="w+" id="kWup" aria-label="무게 1kg 올리기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>kg</button>
-        <button type="button" class="k cor" id="kNext" aria-label="다음 운동"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg></button>
-        <button type="button" class="k arm" data-act="r-" id="kRdn" aria-label="횟수 1회 줄이기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>회</button>
+        <button type="button" class="k cor kw" data-act="w-" id="kWdn" aria-label="무게 1kg 내리기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"/></svg>kg</button>
+        <button type="button" class="k arm" data-act="r+" id="kRup" aria-label="횟수 1회 늘리기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>회</button>
+        <button type="button" class="k cor kw" data-act="w+" id="kWup" aria-label="무게 1kg 올리기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>kg</button>
+        <button type="button" class="k arm nav" id="kPrev" aria-label="이전 운동"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg></button>
         <button type="button" class="k go" id="kGo" aria-label="세트 완료"><svg id="goIc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
-        <button type="button" class="k arm" data-act="r+" id="kRup" aria-label="횟수 1회 늘리기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>회</button>
+        <button type="button" class="k arm nav" id="kNext" aria-label="다음 운동"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 17l5-5-5-5M6 17l5-5-5-5"/></svg></button>
         <button type="button" class="k cor" id="kUndo" aria-label="방금 저장한 세트 되돌리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
-        <button type="button" class="k arm" data-act="w-" id="kWdn" aria-label="무게 1kg 내리기">kg<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <button type="button" class="k arm" data-act="r-" id="kRdn" aria-label="횟수 1회 줄이기">회<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <button type="button" class="k cor" id="kList" aria-label="오늘 운동 목록"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
       </div>
     </section>
